@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Личный календарь — обновлённый</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="script.js"></script>
+</head>
+<body>
+  <div class="header">
+  <div class="header-logo"><img src="logo-black2.png" alt="logo" onerror="this.style.display='none'"></div>
+  
+  <!-- НАВИГАЦИОННЫЕ КНОПКИ -->
+  <div class="header-nav">
+    <button id="personalCalendarBtn" class="nav-header-btn active">
+      Личный календарь
+    </button>
+    <button id="shiftsManagementBtn" class="nav-header-btn">
+      Управление сменами
+    </button>
+  </div>
+  
+  <div style="width:120px; display: flex; justify-content: flex-end;">
+    <div class="notifications-btn" id="notificationsBtn">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+      </svg>
+      <div class="notifications-badge" id="notificationsBadge">2</div>
+    </div>
+  </div>
+</div>
+
+  <div class="tabs-container">
+    <div class="tabs-left">
+  <!-- Смена вкладок день/месяц/неделя -->
+  <div id="calendarTabs" style="display: flex; gap: 10px; align-items: center;">
+    <div class="tab-switch active" data-tab="monthView">Месяц</div>
+    <div class="tab-switch" data-tab="weekView">Неделя</div>
+    <div class="tab-switch" data-tab="dayView">День</div>
+  </div>
+
+  <div class="nav-group" id="monthNav" style="margin-left:14px;">
+    <button class="nav-btn" id="prevMonth">‹</button>
+    <div style="padding:0 10px; font-weight:700; color:#213a5a;" id="monthLabel">Месяц</div>
+    <button class="nav-btn" id="nextMonth">›</button>
+  </div>
+</div>
+
+    <div class="tabs-right">
+  <div class="btn" id="addEventBtn" style="display: flex;">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" style="width:16px;height:16px">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Добавить личное событие
+  </div>
+  <div class="btn" id="openClientModal" style="display: flex;">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" style="width:16px;height:16px">
+      <path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Записать клиента
+  </div>
+  <div class="btn" id="swapBtn" style="display: flex;">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" style="width:16px;height:16px">
+      <path d="M3 7h12M3 7l4-4M3 7l4 4M21 17H9M21 17l-4-4M21 17l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Обмен сменами
+  </div>
+  <div class="btn" id="addShiftBtn" style="display: none;">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" style="width:16px;height:16px">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Назначить смену
+  </div>
+</div>
+  </div>
+
+  <!-- Модуль уведомлений об обменах сменами -->
+  <div id="notificationsModal" class="notifications-modal" aria-hidden="true">
+    <div class="notifications-window">
+      <div class="notifications-title">
+        Уведомления об обменах
+        <button class="notifications-clear" id="clearNotifications">Очистить все</button>
+      </div>
+      
+      <div class="notifications-section">
+        <div class="section-title approved">Одобренные обмены</div>
+        <div id="approvedSwapsList">
+          <!-- Пример одобренного обмена -->
+          <div class="swap-item approved">
+            <div class="swap-person">Иванов И.К.</div>
+            <div class="swap-date">29 марта 2024</div>
+            <div class="swap-time">10:00 - 18:00</div>
+            <div class="swap-status approved">Одобрен</div>
+          </div>
+          
+          <div class="swap-item approved">
+            <div class="swap-person">Петров А.С.</div>
+            <div class="swap-date">2 апреля 2024</div>
+            <div class="swap-time">09:00 - 17:00</div>
+            <div class="swap-status approved">Одобрен</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="notifications-section">
+        <div class="section-title pending">Ожидающие подтверждения</div>
+        <div id="pendingSwapsList">
+          <!-- Пример ожидающего обмена -->
+          <div class="swap-item pending">
+            <div class="swap-person">Сидорова М.В.</div>
+            <div class="swap-date">5 апреля 2024</div>
+            <div class="swap-time">12:00 - 20:00</div>
+            <div class="swap-status pending">Ожидает ответа</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно редактирования записи клиента -->
+<div id="clientEditModal" class="client-edit-modal" aria-hidden="true">
+  <div class="client-edit-window">
+    <div class="modal-title">Редактирование записи клиента</div>
+    
+  
+    <div class="form-group">
+      <label style="margin-top:20px; margin-bottom:8px; font-weight:500;">Название</label>
+      <input id="editClientTitle" class="modal-input" style="margin-top:10px; margin-bottom:12px;" placeholder="Название записи">
+    </div>
+    
+    <div class="form-group">
+      <label style="margin-top:20px; margin-bottom:8px; font-weight:500;">Локация</label>
+      <select id="editClientLocation" class="modal-select" style="margin-top:10px; margin-bottom:12px;">
+        <option selected disabled>Выберите локацию</option>
+        <option>Локация 1</option>
+        <option>Локация 2</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label style="margin-top:20px; margin-bottom:8px; font-weight:500;">Отдел</label>
+      <select id="editClientDept" class="modal-select" style="margin-top:10px; margin-bottom:12px;">
+        <option selected disabled>Выберите отдел</option>
+        <option>Отдел 1</option>
+        <option>Отдел 2</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label style="margin-top:20px; margin-bottom:8px; font-weight:500;">Ответственный</label>
+      <input id="editClientName" class="modal-input" style="margin-top:10px; margin-bottom:12px;" placeholder="ФИО ответственного">
+    </div>
+    
+    <div style="background:#f3f8ff; padding:12px; border-radius:8px; margin-bottom:12px;">
+      <label style="margin-top:10px; margin-bottom:8px; font-size:15px; font-weight:500;">Дата и время</label>
+      <div style="display:flex; gap:8px; margin-top:10px; margin-bottom:2px;">
+        <input id="editClientDate" type="date" class="modal-date">
+        <select id="editClientTime" class="modal-time">
+          <option disabled selected>Выберите время</option>
+        </select>
+      </div>
+    </div>
+    
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:20px;">
+      <button id="saveClientEdit" class="btn-blue">Сохранить</button>
+      <button id="cancelClientEdit" class="btn-gray">Отмена</button>
+    </div>
+  </div>
+</div>
+
+  <!-- Модальное окно редактирования смены -->
+<div id="shiftEditModal" class="shift-edit-modal" aria-hidden="true">
+  <div class="shift-edit-window">
+    <div class="shift-edit-title">Редактирование смены</div>
+    
+    <div class="shift-edit-info" id="shiftEditInfo">
+      <div><strong>Сотрудник:</strong> <span id="shiftEmployeeName">-</span></div>
+      <div><strong>Дата:</strong> <span id="shiftEditDate">-</span></div>
+    </div>
+    
+    <div class="shift-edit-form">
+      <div class="form-group">
+        <label style="margin-bottom:8px; font-weight:500;">Время смены</label>
+        <div class="shift-edit-row">
+          <input id="shiftStartTime" class="modal-input" placeholder="Начало (например, 09:00)">
+          <input id="shiftEndTime" class="modal-input" placeholder="Конец (например, 18:00)">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label style="margin-bottom:8px; font-weight:500;">Локация</label>
+        <select id="shiftLocation" class="modal-select">
+          <option selected disabled>Выберите локацию</option>
+          <option>Локация 1</option>
+          <option>Локация 2</option>
+          <option>Локация 3</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label style="margin-bottom:8px; font-weight:500;">Отдел</label>
+        <select id="shiftService" class="modal-select">
+          <option selected disabled>Выберите отдел</option>
+          <option>Отдел 1</option>
+          <option>Отдел 2</option>
+          <option>Отдел 3</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="shift-edit-actions">
+      <button id="saveShift" class="btn-blue">Сохранить</button>
+      <button id="deleteShift" class="btn-gray" style="background: #fee2e2; color: #991b1b;">Удалить</button>
+      <button id="cancelShiftEdit" class="btn-gray">Отмена</button>
+    </div>
+  </div>
+</div>
+
+  <!-- Личный календарь -->
+  <div class="main">
+    <div class="left-area">
+      <!-- Месяц -->
+      <div id="monthView" class="view" style="display:block;">
+        <div class="weekday-row">
+          <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+        </div>
+        <div id="monthGrid" class="month-grid" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Неделя -->
+      <div id="weekView" class="view" style="display:none;">
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+          <button class="nav-btn" id="prevWeek">‹ Пред. неделя</button>
+          <button class="nav-btn" id="nextWeek">След. неделя ›</button>
+          <div style="flex:1"></div>
+          <div style="color:var(--muted); font-weight:600;" id="weekRangeLabel"></div>
+        </div>
+
+        <div style="background:transparent;">
+          <div class="week-header" id="weekHeader"></div>
+          <div class="week-body" id="weekBody"></div>
+        </div>
+      </div>
+
+      <!-- День -->
+      <div id="dayView" class="view" style="display:none;">
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+          <button class="nav-btn" id="prevDay">‹ Пред. день</button>
+          <button class="nav-btn" id="nextDay">След. день ›</button>
+          <div style="flex:1"></div>
+          <div style="color:var(--muted); font-weight:700;" id="dayLabel"></div>
+        </div>
+
+        <div class="day-grid" id="dayBody" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Управление сменами -->
+      <div id="shiftsView" class="view shifts-view" style="display:none;">
+        <div class="shifts-controls">
+          <button class="nav-btn" id="prevWeekShift">‹ Пред. неделя</button>
+          <button class="nav-btn" id="nextWeekShift">След. неделя ›</button>
+          <button class="nav-btn" id="todayShift">Сегодня</button>
+          
+          <div class="shifts-date-range" id="shiftsDateRange">27 марта - 2 апреля 2024</div>
+          
+          <div class="shifts-actions">
+            <button class="btn" id="insertScheduleBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" style="width:16px;height:16px">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Вставить расписание
+            </button>
+            <button class="btn shifts-requests-btn" id="shiftsRequestsBtn" onclick="openExchangeRequestsModal()">
+  <svg class="icon" viewBox="0 0 24 24" fill="none" style="width:16px;height:16px">
+    <path d="M3 7h12M3 7l4-4M3 7l4 4M21 17H9M21 17l-4-4M21 17l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Запросы
+  <span class="requests-badge" id="requestsBadge">0</span>
+</button>
+          </div>
+        </div>
+
+        <div class="shifts-grid-container">
+          <div class="shifts-grid" id="shiftsGrid">
+            <!-- Сетка через JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Плашка события (правая панель) -->
+    <aside class="right-panel" id="eventPanel">
+      <div class="panel-title" id="panelTitle">Выберите дату</div>
+      <div class="panel-sub" id="panelSub">Информация о событии появится здесь</div>
+      <div id="panelContent"></div>
+    </aside>
+  </div>
+
+  <!-- Модуль создание события -->
+  <div id="modal" class="modal" aria-hidden="true">
+  <div class="modal-window" style="width: 800px; max-width: 90vw;">
+
+    <div class="modal-title">Создание события</div>
+
+    <div class="modal-row">
+
+      <div class="modal-col">
+        <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Название</label>
+        <input id="evName" class="modal-input" style="margin-top:10px; margin-bottom:12px;" placeholder="Введите название">
+
+        <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Комментарий</label>
+        <textarea id="evComment" class="modal-textarea" style="margin-top:10px; margin-bottom:12px;" placeholder="Описание события..."></textarea>
+      </div>
+
+      <div class="modal-col" style="background:#f3f7ff; padding:24px; border-radius:12px; min-width: 380px;">
+        <label style="font-size:15px; font-weight:500; margin-bottom:20px; display:block;font-weight:500;">Дата и время</label>
+
+        <div style="margin-bottom:20px;">
+          <label style="font-size:14px; font-weight:500; margin-bottom:8px; display:block; color:#333;">Начало</label>
+          <div class="modal-date-time-block" style="display:flex; gap:12px; align-items:center;">
+            <input id="evStartDate" type="date" class="modal-date" style="flex:1; min-width:150px; height:44px; padding:0 12px; border:1px solid #d0d7e8; border-radius:8px; font-size:14px; background:white; box-sizing:border-box;">
+            <select id="evStartTime" class="modal-time" style="flex:1; min-width:140px; height:44px; padding:0 12px; border:1px solid #d0d7e8; border-radius:8px; font-size:14px; background:white; box-sizing:border-box;"></select>
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:14px; font-weight:500; margin-bottom:8px; display:block; color:#333;">Окончание</label>
+          <div class="modal-date-time-block" style="display:flex; gap:12px; align-items:center;">
+            <input id="evEndDate" type="date" class="modal-date" style="flex:1; min-width:150px; height:44px; padding:0 12px; border:1px solid #d0d7e8; border-radius:8px; font-size:14px; background:white; box-sizing:border-box;">
+            <select id="evEndTime" class="modal-time" style="flex:1; min-width:140px; height:44px; padding:0 12px; border:1px solid #d0d7e8; border-radius:8px; font-size:14px; background:white; box-sizing:border-box;"></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="saveEvent" class="btn-blue">Добавить</button>
+      <button id="closeModal" class="btn-gray">Отмена</button>
+    </div>
+  </div>
+</div>
+
+
+  <!-- Модуль запроса на обмен сменами -->
+<div id="swapModal" class="modal" aria-hidden="true">
+    <div class="modal-window swap-modal-window" role="dialog" aria-modal="true">
+      <div class="modal-title">Создание запроса на обмен сменами</div>
+      <div style="background:#f3f8ff; padding:12px; border-radius:8px; margin-bottom:12px;">
+        <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Моя смена</label>
+        <input id="myName" class="modal-input" style="margin-top:10px; margin-bottom:4px;" placeholder="ФИО">
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input id="myDate" class="modal-input" placeholder="дд.мм.гг">
+          <input id="myStart" class="modal-input" placeholder="начало">
+          <input id="myEnd" class="modal-input" placeholder="конец">
+        </div>
+      </div>
+
+      <div style="background:#f3f8ff; padding:12px; border-radius:8px; margin-bottom:12px;">
+        <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Смена для обмена</label>
+        <input id="otherName" class="modal-input" style="margin-top:10px; margin-bottom:4px;" placeholder="ФИО">
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input id="otherDate" class="modal-input" placeholder="дд.мм.гг">
+          <input id="otherStart" class="modal-input" placeholder="начало">
+          <input id="otherEnd" class="modal-input" placeholder="конец">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button id="sendSwapRequest" class="btn-blue">Отправить запрос</button>
+        <button id="cancelSwap" class="btn-gray">Отмена</button>
+      </div>
+    </div>
+</div>
+
+<!-- Модуль запись клиента -->
+<div id="clientModal" class="modal-overlay" aria-hidden="true">
+  <div class="client-window">
+    <h2 class="modal-title">Запись клиента</h2>
+
+  
+    <div class="form-group">
+      <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Название</label>
+      <input id="clientTitle" class="modal-input" style="margin-top:10px; margin-bottom:4px;" placeholder="Введите название записи">
+    </div>
+
+    <div class="form-group">
+      <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Локация</label>
+      <select id="clientLocation" class="modal-select" style="margin-top:10px; margin-bottom:4px;">
+        <option selected disabled>Выберите локацию</option>
+        <option>Локация 1</option>
+        <option>Локация 2</option>
+      </select>
+    </div>
+
+  
+    <div class="form-group">
+      <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Ответственный</label>
+      <input id="clientName" class="modal-input" style="margin-top:10px; margin-bottom:2px;" placeholder="ФИО">
+    </div>
+
+    <div class="form-group">
+      <label style="margin-top:30px; margin-bottom:12px; font-weight:500;">Отдел</label>
+      <select id="clientDept" class="modal-select" style="margin-top:10px; margin-bottom:2px;">
+        <option selected disabled>Выберите отдел</option>
+        <option>Отдел 1</option>
+        <option>Отдел 2</option>
+      </select>
+    </div>
+
+    <div style="background:#f3f8ff; padding:12px; border-radius:8px; margin-bottom:12px;">
+      <div class="form-group">
+        <label style="margin-top:30px; margin-bottom:12px; font-size:15px; font-weight:500;">Дата и время</label>
+        <div style="display:flex; gap:8px; margin-top:10px; margin-bottom:2px;">
+          <input id="clientDate" type="date" class="modal-date">
+          <select id="clientTime" class="modal-time">
+            <option disabled selected>Выберите время</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:6px;">
+      <button id="addClient" class="btn-blue">Добавить</button>
+      <button id="closeClientModal" class="btn-gray">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модуль добавления смены -->
+<div id="addShiftModal" class="modal" aria-hidden="true">
+  <div class="modal-window" style="width: 420px; max-width: 90vw;">
+    <div class="modal-title">Назначение смены</div>
+    
+    <div class="form-group" style="padding-top: 20px;">
+      <label style="margin-bottom: 12px !important; font-weight: 500; display: block;">Сотрудник</label>
+      <select id="addShiftEmployee" class="modal-select" style="margin-bottom: 10px;">
+        <option selected disabled>Выберите сотрудника</option>
+        <!-- Опции через JavaScript -->
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label style="margin-bottom: 12px; font-weight: 500; display: block;">Дата</label>
+      <input id="addShiftDate" type="date" class="modal-input" style="margin-bottom: 10px;">
+    </div>
+    
+    <div class="form-group">
+      <label style="margin-bottom: 12px; font-weight: 500; display: block;">Время смены</label>
+      <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+        <input id="addShiftStartTime" class="modal-input" placeholder="Начало (09:00)" style="flex: 1;">
+        <input id="addShiftEndTime" class="modal-input" placeholder="Конец (18:00)" style="flex: 1;">
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label style="margin-bottom: 12px; font-weight: 500; display: block;">Локация</label>
+      <select id="addShiftLocation" class="modal-select" style="margin-bottom: 10px;">
+        <option selected disabled>Выберите локацию</option>
+        <option>Локация 1</option>
+        <option>Локация 2</option>
+        <option>Локация 3</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label style="margin-bottom: 12px; font-weight: 500; display: block;">Отдел</label>
+      <select id="addShiftService" class="modal-select" style="margin-bottom: 24px;">
+        <option selected disabled>Выберите отдел</option>
+        <option>Отдел 1</option>
+        <option>Отдел 2</option>
+        <option>Отдел 3</option>
+      </select>
+    </div>
+    
+    <div class="modal-actions">
+      <button id="saveNewShift" class="btn-blue">Добавить</button>
+      <button id="closeAddShiftModal" class="btn-gray">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модуль для просмотра запросов(админ) -->
+<div id="exchangeRequestsModal" class="modal" aria-hidden="true">
+  <div class="modal-window" style="width: 1050px; max-width: 90vw; max-height: 80vh; overflow-y: auto;">
+    <div class="modal-title" style="text-align: center; width: 100%; padding: 0px 0; font-size: 20px; font-weight: 600; margin-bottom: 0px;">
+        <p style="
+            width: 100%;
+            text-align: center;
+        ">Запросы на обмен сменами
+                </p>
+    </div>
+    
+    <div style="display: flex; gap: 20px; margin-bottom: 10px;">
+      <!-- Форма для просмотра запроса -->
+      <div style="flex: 1; min-width: 0;">
+        <h3 style="margin-bottom: 16px; font-weight: 600; color: #0b1720; font-size: 17px;">Обработка запроса</h3>
+        
+        <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+          <!-- Смена 1 -->
+          <div style="flex: 1; background: #f3f8ff; padding: 16px; border-radius: 12px; margin-bottom: 20px">
+            <h4 style="margin-bottom: 12px; font-weight: 600; color: #0b1720; display: flex; align-items: center; gap: 8px;">
+              <div style="width: 8px; height: 8px; background: #7d69e1; border-radius: 50%;"></div>
+              Смена 1
+            </h4>
+            
+            <div class="form-group">
+              <label style="margin-bottom: 6px; font-weight: 500; display: block;font-size: 15px;">ФИО </label>
+              <input type="text" id="exchangeUser1" class="modal-input" placeholder="ФИО сотрудника" style="margin-bottom: 12px;">
+            </div>
+            
+            <div class="form-group">
+              <label style="margin-bottom: 6px; font-weight: 500; display: block;font-size: 15px;">Дата смены</label>
+              <input type="date" id="exchangeDate1" class="modal-input" style="margin-bottom: 12px;">
+            </div>
+            
+            <div class="form-group">
+              <label style="margin-bottom: 6px; font-weight: 500; display: block;font-size: 15px;">Время смены</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="time" id="exchangeStartTime1" class="modal-input" placeholder="Начало" style="flex: 1;">
+                <input type="time" id="exchangeEndTime1" class="modal-input" placeholder="Конец" style="flex: 1;">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Смена 2 -->
+          <div style="flex: 1; background: #f3f8ff; padding: 20px; border-radius: 12px; margin-bottom: 20px">
+            <h4 style="margin-bottom: 12px; font-weight: 600; color: #0b1720; display: flex; align-items: center; gap: 8px;">
+              <div style="width: 8px; height: 8px; background: #4d82f3; border-radius: 50%;"></div>
+              Смена 2
+            </h4>
+            
+            <div class="form-group">
+              <label style="margin-bottom: 6px; font-weight: 500; display: block;font-size: 15px;">ФИО </label>
+              <input type="text" id="exchangeUser2" class="modal-input" placeholder="ФИО сотрудника" style="margin-bottom: 12px;">
+            </div>
+            
+            <div class="form-group">
+              <label style="margin-bottom: 6px; font-weight: 500; display: block;font-size: 15px;">Дата смены</label>
+              <input type="date" id="exchangeDate2" class="modal-input" style="margin-bottom: 12px;">
+            </div>
+            
+            <div class="form-group">
+              <label style="margin-bottom: 6px; font-weight: 500; display: block; font-size: 15px;">Время смены</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="time" id="exchangeStartTime2" class="modal-input" placeholder="Начало" style="flex: 1;">
+                <input type="time" id="exchangeEndTime2" class="modal-input" placeholder="Конец" style="flex: 1;">
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Кнопки подтверждения -->
+        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 3px;">
+          <button id="approveExchange" class="btn-blue" style="background: #4d82f3; border-color: #4d82f3; padding: 10px 24px; font-weight: 600;">
+            Подтвердить
+          </button>
+          <button id="rejectExchange" class="btn-gray" style="background: #ef4444; border-color: #ef4444; color: white; padding: 10px 24px; font-weight: 600;">
+            Отклонить
+          </button>
+          <button id="cancelExchange" class="btn-gray" style="padding: 10px 24px; font-weight: 600;">
+            Закрыть
+          </button>
+        </div>
+        
+    
+      </div>
+      
+      <!-- Список запросов -->
+      <div style="flex: 1; min-width: 0;">
+        <h3 style="margin-bottom: 16px; font-weight: 600; color: #0b1720; font-size: 17px;">Запросы</h3>
+        
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #eef4ff;">
+          <button class="exchange-tab active" data-tab="pending">Ожидающие</button>
+          <button class="exchange-tab" data-tab="approved">Подтвержденные</button>
+          <button class="exchange-tab" data-tab="rejected">Отклоненные</button>
+        </div>
+        
+        <div id="exchangeRequestsList" style="max-height: 400px; overflow-y: auto;">
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
